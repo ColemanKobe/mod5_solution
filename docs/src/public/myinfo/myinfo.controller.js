@@ -1,0 +1,28 @@
+(function () {
+"use strict";
+
+angular.module('public')
+.controller('MyInfoController', MyInfoController);
+
+MyInfoController.$inject = ['UserService', 'MenuService'];
+function MyInfoController(UserService, MenuService) {
+  var myInfoCtrl = this;
+
+  myInfoCtrl.userInfo = UserService.getUserInfo();
+  myInfoCtrl.favoriteItem = null;
+
+  if (myInfoCtrl.userInfo && myInfoCtrl.userInfo.favoriteMenuItem) {
+    // Get the favorite item details
+    var shortName = myInfoCtrl.userInfo.favoriteMenuItem;
+    var category = shortName.charAt(0);
+    var index = parseInt(shortName.substring(1)) - 1; // assuming 1-based
+
+    MenuService.getMenuItems(category).then(function(response) {
+      if (response.menu_items && response.menu_items[index]) {
+        myInfoCtrl.favoriteItem = response.menu_items[index];
+      }
+    });
+  }
+}
+
+})();
